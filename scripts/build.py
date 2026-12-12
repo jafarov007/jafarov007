@@ -888,6 +888,9 @@ def summarise_private():
         after = r['pageInfo']['endCursor']
     prs = gql('''query($q:String!){ search(query:$q, type:ISSUE, first:1){ issueCount } }''',
               {'q': f'author:{USER} is:pr is:merged is:private'})['search']['issueCount']
+    # keep only the languages that matter (>= 1%); tiny ones would only leak trivia
+    tot = sum(v[0] for v in langs.values()) or 1
+    langs = {k: v for k, v in langs.items() if v[0] / tot >= 0.01}
     out = {'repos': total, 'merged_prs': prs, 'langs': dict(sorted(langs.items(), key=lambda kv: -kv[1][0])),
            'updated': datetime.now(timezone.utc).strftime('%Y-%m-%d')}
     with open(PRIVATE_FILE, 'w', encoding='utf-8') as fh:
