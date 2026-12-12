@@ -43,11 +43,11 @@ let abdul = Researcher {
 
 <h3 align="left">Tech Stack</h3>
 
-<img src="assets/stack.svg?v=3" width="100%" alt="Rust, Python, C, C++, JavaScript, PHP, PyTorch, Django, Kali, Linux, Bash, Docker, Git, Arduino, Raspberry Pi">
+<img src="assets/stack.svg?v=4" width="100%" alt="Rust, Python, C, C++, JavaScript, PHP, Kali, Linux, Bash, Docker, Git, PyTorch, TensorFlow, TensorRT, OpenCV, scikit-learn, Django, Flask, FastAPI, Arduino, Raspberry Pi, ESP32, ARM">
 
 <h3 align="left">GitHub</h3>
 
-<img src="assets/stats.svg?v=3" width="100%" alt="GitHub stats and top languages">
+<img src="assets/stats.svg?v=4" width="100%" alt="GitHub stats and top languages">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jafarov007/jafarov007/output/snake-dark.svg">

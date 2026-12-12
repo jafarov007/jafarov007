@@ -717,13 +717,37 @@ def card(c, delay=0.0):
 # --------------------------------------------------------------------------- stack
 STACK = [
     ('LANGUAGES', CYAN, [('rust', 'Rust'), ('py', 'Python'), ('c', 'C'), ('cpp', 'C++'), ('js', 'JavaScript'), ('php', 'PHP')]),
-    ('AI & WEB', EMER, [('pytorch', 'PyTorch'), ('django', 'Django')]),
     ('SECURITY & SYSTEMS', ROSE, [('kali', 'Kali'), ('linux', 'Linux'), ('bash', 'Bash'), ('docker', 'Docker'), ('git', 'Git')]),
-    ('HARDWARE', AMBER, [('arduino', 'Arduino'), ('raspberrypi', 'Raspberry Pi')]),
+    ('AI & DATA', EMER, [('pytorch', 'PyTorch'), ('tensorflow', 'TensorFlow'), ('tensorrt', 'TensorRT'), ('opencv', 'OpenCV'), ('sklearn', 'scikit-learn')]),
+    ('WEB', SKY, [('django', 'Django'), ('flask', 'Flask'), ('fastapi', 'FastAPI')]),
+    ('HARDWARE', AMBER, [('arduino', 'Arduino'), ('raspberrypi', 'Raspberry Pi'), ('esp32', 'ESP32'), ('arm', 'ARM')]),
 ]
+ROWS = [[0, 1], [2, 3, 4]]
 
 
-def load_icon(name, prefix):
+def custom_icon(name, s):
+    """Icons the icon set does not have, drawn in the same tile style."""
+    tile = '<rect width="256" height="256" rx="60" fill="#242938"/>'
+    if name == 'tensorrt':
+        body = (s.t(128, 150, 'TRT', 'Inter', 700, 82, '#76B900', anchor='middle', ls=-2)
+                + '<rect x="62" y="172" width="132" height="12" rx="6" fill="#76B900" opacity=".55"/>')
+    elif name == 'esp32':
+        pins = ''.join(f'<rect x="{x}" y="44" width="10" height="26" rx="3" fill="#E7352C"/><rect x="{x}" y="186" width="10" height="26" rx="3" fill="#E7352C"/>'
+                       for x in (78, 104, 130, 156, 168)[:4])
+        pins += ''.join(f'<rect x="44" y="{y}" width="26" height="10" rx="3" fill="#E7352C"/><rect x="186" y="{y}" width="26" height="10" rx="3" fill="#E7352C"/>'
+                        for y in (88, 114, 140, 166)[:4])
+        body = (pins + '<rect x="66" y="66" width="124" height="124" rx="14" fill="#1B1F2A" stroke="#E7352C" stroke-width="8"/>'
+                + s.t(128, 142, 'ESP32', 'Inter', 700, 34, '#FFFFFF', anchor='middle', ls=-0.5))
+    elif name == 'arm':
+        body = s.t(128, 158, 'arm', 'Inter', 700, 92, '#29A8E0', anchor='middle', ls=-3)
+    else:
+        raise KeyError(name)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">{tile}{body}</svg>'
+
+
+def load_icon(name, prefix, s=None):
+    if not os.path.exists(os.path.join(ICONS, f'{name}.svg')):
+        return custom_icon(name, s)
     raw = open(os.path.join(ICONS, f'{name}.svg'), encoding='utf-8').read()
     start = raw.index('<svg', raw.index('translate(0, 0)'))
     inner = raw[start:raw.rindex('</g>')].strip()
@@ -738,28 +762,22 @@ def stack():
     s = Svg(W, 0, 'Tech stack')
     s.css += ['@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}',
               '.p{opacity:0;animation:pop .6s cubic-bezier(.22,1,.36,1) forwards;transform-box:fill-box;transform-origin:center}']
-    # layout: two rows of panels -> [LANGUAGES | AI & WEB] / [SECURITY | HARDWARE]
-    rows = [[STACK[0], STACK[1]], [STACK[2], STACK[3]]]
-    ISZ, step, pad, gap, ph = 52, 86, 24, 20, 140
+    ISZ, step, gap, ph = 52, 90, 20, 140
     y, n = 0, 0
-    for row in rows:
-        total_icons = sum(len(g[2]) for g in row)
-        avail = W - gap * (len(row) - 1)
+    for row in ROWS:
+        groups = [STACK[i] for i in row]
+        total_icons = sum(len(g[2]) for g in groups)
+        avail = W - gap * (len(groups) - 1)
         x = 0
-        for gi, (label, col, items) in enumerate(row):
-            pw = len(items) * step + 2 * pad - (step - ISZ) + 30 if gi == 0 else avail - x + (0 if gi == 0 else gap) - gap
-            if gi == 0:
-                pw = round(avail * (len(items) / total_icons))
-            else:
-                pw = W - x
+        for gi, (label, col, items) in enumerate(groups):
+            pw = round(avail * len(items) / total_icons) if gi < len(groups) - 1 else W - x
             s.body.append(f'<rect x="{x + .5}" y="{y + .5}" width="{pw - 1}" height="{ph - 1}" rx="14" fill="{SURF}" stroke="{BORDER}"/>')
             s.body.append(f'<circle cx="{x + 28}" cy="{y + 30}" r="3.5" fill="{col}"/>')
             s.body.append(s.t(x + 40, y + 34.5, label, 'JBM', 600, 11.5, col, ls=1.2))
-            inner_w = len(items) * step
-            ix = x + (pw - inner_w) / 2 + (step - ISZ) / 2
-            for k, (ic, name) in enumerate(items):
+            ix = x + (pw - len(items) * step) / 2 + (step - ISZ) / 2
+            for ic, name in items:
                 n += 1
-                svg = load_icon(ic, f'i{ic}_')
+                svg = load_icon(ic, f'i{ic}_', s)
                 svg = svg.replace('<svg ', f'<svg x="{ix:.1f}" y="{y + 50}" ', 1).replace('width="256" height="256"', f'width="{ISZ}" height="{ISZ}"', 1)
                 s.body.append(f'<g class="p" style="animation-delay:{0.05 * n:.2f}s">{svg}'
                               + s.t(ix + ISZ / 2, y + 50 + ISZ + 22, name, 'Inter', 500, 12, TEXT2, anchor='middle') + '</g>')
@@ -799,7 +817,7 @@ IGNORE_LANGS = {'HTML', 'CSS', 'SCSS', 'Jupyter Notebook', 'Makefile', 'Dockerfi
 
 
 def gql(query, variables):
-    token = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
+    token = os.environ.get('PROFILE_TOKEN') or os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
     req = urllib.request.Request('https://api.github.com/graphql',
                                  data=json.dumps({'query': query, 'variables': variables}).encode(),
                                  headers={'Authorization': f'bearer {token}', 'User-Agent': 'profile-readme-builder'})
@@ -811,10 +829,14 @@ def gql(query, variables):
 
 
 def fetch_stats():
+    # With PROFILE_TOKEN (read-only fine-grained PAT) private repos count too.
+    # Only aggregate numbers and language names are written; never repo names.
+    private = bool(os.environ.get('PROFILE_TOKEN'))
+    privacy = '' if private else ', privacy:PUBLIC'
     q = '''query($login:String!){ user(login:$login){
         createdAt followers{totalCount}
-        contributionsCollection{ contributionCalendar{ totalContributions } totalCommitContributions totalPullRequestContributions }
-        repositories(first:100, ownerAffiliations:OWNER, privacy:PUBLIC, isFork:false){
+        contributionsCollection{ contributionCalendar{ totalContributions } totalCommitContributions restrictedContributionsCount }
+        repositories(first:100, ownerAffiliations:OWNER, isFork:false''' + privacy + '''){
           totalCount nodes{ stargazerCount
             languages(first:10, orderBy:{field:SIZE, direction:DESC}){ edges{ size node{ name color } } } } }
         pullRequests(states:MERGED){ totalCount } } }'''
@@ -828,7 +850,9 @@ def fetch_stats():
             langs.setdefault(n, [0, e['node']['color'] or TEXT3])[0] += e['size']
     stars = sum(r['stargazerCount'] for r in u['repositories']['nodes'])
     return dict(contrib=u['contributionsCollection']['contributionCalendar']['totalContributions'],
-                commits=u['contributionsCollection']['totalCommitContributions'],
+                commits=u['contributionsCollection']['totalCommitContributions']
+                + (u['contributionsCollection']['restrictedContributionsCount'] if private else 0),
+                private=private,
                 prs=u['pullRequests']['totalCount'], repos=u['repositories']['totalCount'],
                 stars=stars, followers=u['followers']['totalCount'], langs=langs)
 
@@ -849,7 +873,7 @@ def stats(data=None):
     b.append(f'<circle cx="28" cy="30" r="3.5" fill="{CYAN}"/>' + s.t(40, 34.5, 'GITHUB ACTIVITY', 'JBM', 600, 11.5, CYAN, ls=1.2))
     year = datetime.now(timezone.utc).year
     cells = [(f"{d['contrib']:,}", f'Contributions in {year}'), (f"{d['commits']:,}", 'Commits this year'),
-             (f"{d['prs']:,}", 'Merged pull requests'), (f"{d['repos']}", 'Public repositories'),
+             (f"{d['prs']:,}", 'Merged pull requests'), (f"{d['repos']}", 'Repositories' if d.get('private') else 'Public repositories'),
              (f"{d['stars']}", 'Stars earned'), (f"{d['followers']}", 'Followers')]
     cw = (LW - 48) / 3
     for i, (v, lab) in enumerate(cells):
@@ -862,7 +886,7 @@ def stats(data=None):
     tot = sum(v[0] for _, v in top) or 1
     b.append('<g class="r" style="animation-delay:.12s">')
     b.append(f'<rect x="{RX + .5}" y=".5" width="{RW - 1}" height="{H - 1}" rx="14" fill="{SURF}" stroke="{BORDER}"/>')
-    b.append(f'<circle cx="{RX + 28}" cy="30" r="3.5" fill="{EMER}"/>' + s.t(RX + 40, 34.5, 'TOP LANGUAGES · PUBLIC REPOS', 'JBM', 600, 11.5, EMER, ls=1.2))
+    b.append(f'<circle cx="{RX + 28}" cy="30" r="3.5" fill="{EMER}"/>' + s.t(RX + 40, 34.5, 'TOP LANGUAGES · ALL REPOS' if d.get('private') else 'TOP LANGUAGES · PUBLIC REPOS', 'JBM', 600, 11.5, EMER, ls=1.2))
     s.defs.append(f'<clipPath id="barc"><rect x="{RX + 24}" y="60" width="{RW - 48}" height="12" rx="6"/></clipPath>')
     bx = RX + 24
     b.append(f'<g clip-path="url(#barc)"><rect x="{bx}" y="60" width="{RW - 48}" height="12" fill="{SURF2}"/><g class="bar">')
