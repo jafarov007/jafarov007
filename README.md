@@ -26,7 +26,7 @@ let abdul = Researcher {
 
 <a href="https://jafarov007.github.io/#achievements"><img src="assets/highlights.svg" width="100%" alt="Highlights: Hack The Box top 0.04%, Metasploit module #21616, 2 papers, ICPC NERC 2020 Honorable Mention"></a>
 
-<h3 align="left">⚡ Research & Projects</h3>
+<h3 align="left">Research & Projects</h3>
 
 <p>
 <a href="https://github.com/jafarov007/AJProxy"><img src="assets/card-ajproxy.svg" width="49%" alt="AJProxy — HTTP/HTTPS interception proxy in Rust"></a>
@@ -41,11 +41,11 @@ let abdul = Researcher {
 <a href="https://jafarov007.github.io/#research"><img src="assets/card-graphormer.svg" width="49%" alt="Graphormer × CodeBERT — hybrid vulnerability detection"></a>
 </p>
 
-<h3 align="left">🛠️ Tech Stack</h3>
+<h3 align="left">Tech Stack</h3>
 
 <img src="assets/stack.svg" width="100%" alt="Rust, Python, C, C++, JavaScript, PHP, PyTorch, Django, Kali, Linux, Bash, Docker, Git, Arduino, Raspberry Pi">
 
-<h3 align="left">📈 GitHub</h3>
+<h3 align="left">GitHub</h3>
 
 <img src="assets/stats.svg" width="100%" alt="GitHub stats and top languages">
 

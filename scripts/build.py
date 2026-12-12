@@ -370,8 +370,6 @@ def highlights():
         s.body.append(
             f'<g class="r" style="animation-delay:{0.1 + i * 0.12:.2f}s">'
             f'<rect x="{x + .5:.1f}" y=".5" width="{tw - 1:.1f}" height="{H - 1}" rx="14" fill="{SURF}" stroke="{BORDER}"/>'
-            f'<rect x="{x + .5:.1f}" y=".5" width="{tw - 1:.1f}" height="{H - 1}" rx="14" fill="url(#h{i})"/>'
-            f'<rect x="{x + 20:.1f}" y="0" width="{tw * .45:.1f}" height="2.5" fill="url(#g{i})"/>'
             + s.t(x + 22, 38, over, 'JBM', 600, 11.5, col, ls=1.2)
             + s.t(x + 21, 84, big, 'Inter', 700, 34, TEXT, ls=-0.8)
             + s.t(x + 22, 112, l1, 'Inter', 600, 14, TEXT2)
@@ -381,85 +379,61 @@ def highlights():
 
 
 # --------------------------------------------------------------------------- project cards
+# Plain, GitHub-like cards: language dot, path, title, description, stack line.
+LANG = {'Rust': '#DEA584', 'Python': '#3572A5', 'Ruby': '#701516'}
 CARDS = [
-    dict(file='card-ajproxy.svg', kind='OPEN SOURCE · RUST', col=CYAN, ic='swap', title='AJProxy',
-         sub='HTTP/HTTPS interception proxy & pentest workbench',
-         desc='Native TLS interception, live request editing, an Intruder fuzzing engine with four attack modes, '
-              'a WebSocket suite, Repeater, Decoder and Comparer — written from scratch in Rust.',
-         tags=['Rust', 'Tokio', 'egui', 'TLS MITM', 'WebSocket'], meta='~7.5k LOC · Pure Rust', status=None),
-    dict(file='card-vuldgemma.svg', kind='RESEARCH PAPER · XAI', col=EMER, ic='doc', title='VuldGemma',
-         sub='Explainable multi-modal vulnerability detection',
-         desc='A multi-modal LLM/GNN framework that flags vulnerable code and explains every prediction '
-              'with attention heatmaps and evidence graphs.',
-         tags=['Python', 'PyTorch', 'GNN', 'Gemma', 'XAI'], meta='Peer-reviewed research', status=None),
-    dict(file='card-phd.svg', kind='DOCTORAL RESEARCH', col=SKY, ic='nodes', title='Neuro-Symbolic Vulnerability Verification',
-         sub=None,
-         desc='A neuro-symbolic, CPU-first and multi-language vulnerability verification approach '
-              'that reasons about source code without compiling it.',
-         tags=['Neuro-Symbolic AI', 'Program Analysis', 'Rust'], meta='CPU-first · Multi-language', status='In development'),
-    dict(file='card-xdr.svg', kind='SECURITY PLATFORM', col=ROSE, ic='shield', title='Unified XDR Platform',
-         sub=None,
+    dict(file='card-ajproxy.svg', path='jafarov007/AJProxy', lang='Rust', note='open source',
+         title='AJProxy',
+         desc='HTTP/HTTPS interception proxy and pentest workbench. Native TLS interception, '
+              'live request editing, Intruder fuzzing with four attack modes, WebSocket suite, '
+              'Repeater, Decoder and Comparer.',
+         stack='Rust / Tokio / egui / ~7.5k LOC'),
+    dict(file='card-vuldgemma.svg', path='jafarov007/VuldGemma', lang='Python', note='paper',
+         title='VuldGemma',
+         desc='Explainable multi-modal LLM/GNN framework for software vulnerability detection. '
+              'Every prediction comes with an attention heatmap and an evidence graph.',
+         stack='PyTorch / GNN / Gemma / XAI'),
+    dict(file='card-phd.svg', path='research/phd', lang='Rust', note='in progress',
+         title='Neuro-Symbolic Vulnerability Verification',
+         desc='Doctoral research: a neuro-symbolic, CPU-first and multi-language vulnerability '
+              'verification approach that reasons about source code without compiling it.',
+         stack='Neuro-symbolic AI / Program analysis'),
+    dict(file='card-xdr.svg', path='platform/xdr', lang='Rust', note='in development',
+         title='Unified XDR Platform',
          desc='Rust-based cross-platform EDR agent, SIEM/SOAR server and AI-assisted detection pipeline.',
-         tags=['Rust', 'EDR', 'SIEM/SOAR', 'AI Detection'], meta='Linux · Windows · macOS', status='In development'),
-    dict(file='card-metasploit.svg', kind='METASPLOIT · PR #21616', col=AMBER, ic='term', title='Flowise RCE Module',
-         sub='Official Metasploit Framework exploit module',
-         desc='Exploit module targeting authenticated RCE and session security bypass vectors in Flowise, '
-              'featured in the Rapid7 Metasploit release wrap-up.',
-         tags=['Ruby', 'Metasploit', 'RCE', 'Exploit Dev'], meta='Rapid7 · Metasploit Framework', status=None),
-    dict(file='card-graphormer.svg', kind='INTERNATIONAL CONFERENCE', col=CYAN2, ic='graph', title='Graphormer × CodeBERT',
-         sub='Hybrid vulnerability detection',
-         desc='Fuses Graphormer structure-aware graph embeddings with CodeBERT token semantics '
-              'to detect deep security flaws in source code.',
-         tags=['GNN', 'Transformers', 'CodeBERT', 'NLP'], meta='Hybrid GNN + NLP', status=None),
+         stack='Linux / Windows / macOS'),
+    dict(file='card-metasploit.svg', path='rapid7/metasploit-framework#21616', lang='Ruby', note='exploit module',
+         title='Flowise RCE Module',
+         desc='Official Metasploit Framework module targeting authenticated RCE and session security '
+              'bypass in Flowise. Featured in the Rapid7 release wrap-up.',
+         stack='Metasploit / Exploit development'),
+    dict(file='card-graphormer.svg', path='research/graphormer-codebert', lang='Python', note='conference paper',
+         title='Graphormer + CodeBERT',
+         desc='Hybrid vulnerability detection that combines Graphormer structure-aware graph embeddings '
+              'with CodeBERT token semantics.',
+         stack='GNN / Transformers / NLP'),
 ]
 
 
 def card(c, delay=0.0):
-    W, H = 600, 284
-    s = Svg(W, H, f"{c['title']} — {c['kind'].title()}")
-    col = c['col']
-    s.css += ['@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}',
-              f'.r{{opacity:0;animation:rise .8s cubic-bezier(.22,1,.36,1) {delay:.2f}s forwards}}',
-              '@keyframes sweep{0%{transform:translateX(-260px)}60%,100%{transform:translateX(860px)}}',
-              '.sw{animation:sweep 6s ease-in-out infinite}',
-              '@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}.pulse{animation:pulse 2.2s ease-in-out infinite}']
-    s.defs += [f'<clipPath id="c"><rect width="{W}" height="{H}" rx="16"/></clipPath>',
-               f'<radialGradient id="glow" cx="1" cy="0" r=".9"><stop offset="0" stop-color="{col}" stop-opacity=".13"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>',
-               f'<linearGradient id="edge" x1="0" x2="1"><stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset=".5" stop-color="{col}"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></linearGradient>']
+    W, H = 600, 210
+    s = Svg(W, H, f"{c['title']} - {c['note']}")
+    s.css += ['@keyframes in{from{opacity:0}to{opacity:1}}',
+              f'.r{{opacity:0;animation:in .6s ease-out {delay:.2f}s forwards}}']
     b = s.body
-    b.append('<g class="r"><g clip-path="url(#c)">')
-    b.append(f'<rect width="{W}" height="{H}" fill="{SURF}"/><rect width="{W}" height="{H}" fill="url(#glow)"/>')
-    b.append(f'<rect class="sw" x="0" y="0" width="240" height="2" fill="url(#edge)"/>')
-    b.append('</g>')
-    b.append(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="15.5" fill="none" stroke="{BORDER}"/>')
-    # icon + kind badge
-    b.append(f'<rect x="26" y="26" width="44" height="44" rx="12" fill="{hex_rgba(col, .10)}" stroke="{hex_rgba(col, .30)}"/>')
-    b.append(icon(c['ic'], 36, 36, col))
-    kw = measure(c['kind'], 'JBM', 600, 11, 1) + 24
-    b.append(f'<rect x="{W - 26 - kw:.1f}" y="34" width="{kw:.1f}" height="26" rx="13" fill="{hex_rgba(col, .08)}" stroke="{hex_rgba(col, .35)}"/>')
-    b.append(s.t(W - 26 - kw / 2, 51.5, c['kind'], 'JBM', 600, 11, col, anchor='middle', ls=1))
-    y = 104
-    b.append(s.t(26, y, c['title'], 'Inter', 700, 21 if len(c['title']) > 28 else 23, TEXT, ls=-0.3))
-    if c['sub']:
-        y += 23
-        b.append(s.t(26, y, c['sub'], 'Inter', 500, 14, col))
-    y += 26
-    for ln in wrap(c['desc'], W - 52, fam='Inter', wt=400, size=14.5)[:3]:
-        b.append(s.t(26, y, ln, 'Inter', 400, 14.5, TEXT2))
-        y += 22
-    # tags
-    tx, ty = 26, H - 64
-    for tg in c['tags']:
-        w = measure(tg, 'JBM', 500, 11.5) + 20
-        b.append(f'<rect x="{tx}" y="{ty}" width="{w:.1f}" height="24" rx="7" fill="{SURF2}" stroke="{BORDER}"/>')
-        b.append(s.t(tx + 10, ty + 16, tg, 'JBM', 500, 11.5, TEXT2))
-        tx += w + 7
-    b.append(f'<line x1="26" y1="{H - 28}" x2="{W - 26}" y2="{H - 28}" stroke="{BORDER}" opacity="0"/>')
-    b.append(s.t(26, H - 18, c['meta'], 'JBM', 500, 11.5, TEXT3))
-    if c['status']:
-        sw = measure(c['status'], 'Inter', 600, 12)
-        b.append(f'<circle class="pulse" cx="{W - 32 - sw:.1f}" cy="{H - 22}" r="4" fill="{AMBER}"/>')
-        b.append(s.t(W - 26, H - 18, c['status'], 'Inter', 600, 12, AMBER, anchor='end'))
+    b.append('<g class="r">')
+    b.append(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="10" fill="{BG2}" stroke="#30363D"/>')
+    b.append(f'<circle cx="31" cy="36" r="6" fill="{LANG[c["lang"]]}"/>')
+    b.append(s.t(45, 40.5, c['lang'], 'Inter', 500, 13, TEXT2))
+    lw = measure(c['lang'], 'Inter', 500, 13)
+    b.append(s.t(45 + lw + 10, 40.5, c['path'], 'JBM', 400, 12, TEXT3))
+    b.append(s.t(W - 25, 40.5, c['note'], 'Inter', 400, 12.5, TEXT3, anchor='end'))
+    b.append(s.t(24, 80, c['title'], 'Inter', 600, 20, TEXT, ls=-0.2))
+    y = 108
+    for ln in wrap(c['desc'], W - 48, fam='Inter', wt=400, size=14)[:3]:
+        b.append(s.t(24, y, ln, 'Inter', 400, 14, TEXT2))
+        y += 21
+    b.append(s.t(24, H - 22, c['stack'], 'JBM', 400, 12, TEXT3))
     b.append('</g>')
     s.save(c['file'])
 
