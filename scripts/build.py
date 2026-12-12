@@ -843,6 +843,7 @@ def fetch_stats():
         repositories(first:100, ownerAffiliations:OWNER, isFork:false, privacy:PUBLIC){
           totalCount nodes{ stargazerCount
             languages(first:10, orderBy:{field:SIZE, direction:DESC}){ edges{ size node{ name color } } } } }
+        allPublic: repositories(ownerAffiliations:OWNER, privacy:PUBLIC){ totalCount }
         pullRequests(states:MERGED){ totalCount } } }'''
     u = gql(q, {'login': USER})['user']
     langs = {}
@@ -855,7 +856,7 @@ def fetch_stats():
     cc = u['contributionsCollection']
     d = dict(contrib=cc['contributionCalendar']['totalContributions'],
              commits=cc['totalCommitContributions'] + cc['restrictedContributionsCount'],
-             prs=u['pullRequests']['totalCount'], repos=u['repositories']['totalCount'],
+             prs=u['pullRequests']['totalCount'], repos=u['allPublic']['totalCount'],
              stars=sum(r['stargazerCount'] for r in u['repositories']['nodes']),
              followers=u['followers']['totalCount'], langs=langs, private=False)
     if os.path.exists(PRIVATE_FILE):
@@ -886,6 +887,8 @@ def summarise_private():
         if not r['pageInfo']['hasNextPage']:
             break
         after = r['pageInfo']['endCursor']
+    total = gql('''query($login:String!){ user(login:$login){ repositories(ownerAffiliations:OWNER, privacy:PRIVATE){ totalCount } } }''',
+                {'login': USER})['user']['repositories']['totalCount']
     prs = gql('''query($q:String!){ search(query:$q, type:ISSUE, first:1){ issueCount } }''',
               {'q': f'author:{USER} is:pr is:merged is:private'})['search']['issueCount']
     out = {'repos': total, 'merged_prs': prs, 'langs': dict(sorted(langs.items(), key=lambda kv: -kv[1][0])),
