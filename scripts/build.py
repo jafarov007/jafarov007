@@ -817,7 +817,7 @@ IGNORE_LANGS = {'HTML', 'CSS', 'SCSS', 'Jupyter Notebook', 'Makefile', 'Dockerfi
 
 
 def gql(query, variables):
-    token = os.environ.get('PROFILE_TOKEN') or os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
+    token = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
     req = urllib.request.Request('https://api.github.com/graphql',
                                  data=json.dumps({'query': query, 'variables': variables}).encode(),
                                  headers={'Authorization': f'bearer {token}', 'User-Agent': 'profile-readme-builder'})
@@ -828,15 +828,19 @@ def gql(query, variables):
     return data['data']
 
 
+PRIVATE_FILE = os.path.join(ROOT, 'scripts', 'private-stats.json')
+
+
 def fetch_stats():
-    # With PROFILE_TOKEN (read-only fine-grained PAT) private repos count too.
-    # Only aggregate numbers and language names are written; never repo names.
-    private = bool(os.environ.get('PROFILE_TOKEN'))
-    privacy = '' if private else ', privacy:PUBLIC'
+    """Public numbers from the API, plus private aggregates from private-stats.json.
+
+    The workflow only has access to this repository, so private repositories are
+    summarised locally (`build.py private`) into totals without any repo names.
+    """
     q = '''query($login:String!){ user(login:$login){
-        createdAt followers{totalCount}
+        followers{totalCount}
         contributionsCollection{ contributionCalendar{ totalContributions } totalCommitContributions restrictedContributionsCount }
-        repositories(first:100, ownerAffiliations:OWNER, isFork:false''' + privacy + '''){
+        repositories(first:100, ownerAffiliations:OWNER, isFork:false, privacy:PUBLIC){
           totalCount nodes{ stargazerCount
             languages(first:10, orderBy:{field:SIZE, direction:DESC}){ edges{ size node{ name color } } } } }
         pullRequests(states:MERGED){ totalCount } } }'''
@@ -848,13 +852,48 @@ def fetch_stats():
             if n in IGNORE_LANGS:
                 continue
             langs.setdefault(n, [0, e['node']['color'] or TEXT3])[0] += e['size']
-    stars = sum(r['stargazerCount'] for r in u['repositories']['nodes'])
-    return dict(contrib=u['contributionsCollection']['contributionCalendar']['totalContributions'],
-                commits=u['contributionsCollection']['totalCommitContributions']
-                + (u['contributionsCollection']['restrictedContributionsCount'] if private else 0),
-                private=private,
-                prs=u['pullRequests']['totalCount'], repos=u['repositories']['totalCount'],
-                stars=stars, followers=u['followers']['totalCount'], langs=langs)
+    cc = u['contributionsCollection']
+    d = dict(contrib=cc['contributionCalendar']['totalContributions'],
+             commits=cc['totalCommitContributions'] + cc['restrictedContributionsCount'],
+             prs=u['pullRequests']['totalCount'], repos=u['repositories']['totalCount'],
+             stars=sum(r['stargazerCount'] for r in u['repositories']['nodes']),
+             followers=u['followers']['totalCount'], langs=langs, private=False)
+    if os.path.exists(PRIVATE_FILE):
+        p = json.load(open(PRIVATE_FILE, encoding='utf-8'))
+        d['repos'] += p['repos']
+        d['prs'] += p['merged_prs']
+        for n, (size, color) in p['langs'].items():
+            langs.setdefault(n, [0, color])[0] += size
+        d['private'] = True
+    return d
+
+
+def summarise_private():
+    """Run locally with `gh` auth: writes only totals (no names) for private repos."""
+    q = '''query($login:String!, $after:String){ user(login:$login){
+        repositories(first:100, after:$after, ownerAffiliations:OWNER, isFork:false, privacy:PRIVATE){
+          totalCount pageInfo{ hasNextPage endCursor }
+          nodes{ languages(first:10, orderBy:{field:SIZE, direction:DESC}){ edges{ size node{ name color } } } } } } }'''
+    langs, after, total = {}, None, 0
+    while True:
+        r = gql(q, {'login': USER, 'after': after})['user']['repositories']
+        total = r['totalCount']
+        for repo in r['nodes']:
+            for e in repo['languages']['edges']:
+                n = e['node']['name']
+                if n not in IGNORE_LANGS:
+                    langs.setdefault(n, [0, e['node']['color'] or TEXT3])[0] += e['size']
+        if not r['pageInfo']['hasNextPage']:
+            break
+        after = r['pageInfo']['endCursor']
+    prs = gql('''query($q:String!){ search(query:$q, type:ISSUE, first:1){ issueCount } }''',
+              {'q': f'author:{USER} is:pr is:merged is:private'})['search']['issueCount']
+    out = {'repos': total, 'merged_prs': prs, 'langs': dict(sorted(langs.items(), key=lambda kv: -kv[1][0])),
+           'updated': datetime.now(timezone.utc).strftime('%Y-%m-%d')}
+    with open(PRIVATE_FILE, 'w', encoding='utf-8') as fh:
+        json.dump(out, fh, indent=2)
+        fh.write('\n')
+    print(f"  private-stats.json: {total} repos, {prs} merged PRs, {len(langs)} languages")
 
 
 def stats(data=None):
@@ -918,3 +957,5 @@ if __name__ == '__main__':
         stack(); footer()
     if mode in ('stats', 'all'):
         stats()
+    if mode == 'private':
+        summarise_private()

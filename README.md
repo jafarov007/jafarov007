@@ -47,7 +47,7 @@ let abdul = Researcher {
 
 <h3 align="left">GitHub</h3>
 
-<img src="assets/stats.svg?v=4" width="100%" alt="GitHub stats and top languages">
+<img src="assets/stats.svg?v=5" width="100%" alt="GitHub stats and top languages">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jafarov007/jafarov007/output/snake-dark.svg">
