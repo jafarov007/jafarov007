@@ -38,7 +38,7 @@ let abdul = Researcher {
 </p>
 <p>
 <a href="https://github.com/rapid7/metasploit-framework/pull/21616"><img src="assets/card-metasploit.svg" width="49%" alt="Flowise RCE — Metasploit module PR #21616"></a>
-<a href="https://jafarov007.github.io/#research"><img src="assets/card-graphormer.svg?v=3" width="49%" alt="Graphormer × CodeBERT — hybrid vulnerability detection"></a>
+<a href="https://jafarov007.github.io/#research"><img src="assets/card-graphormer.svg?v=4" width="49%" alt="Graphormer × CodeBERT — hybrid vulnerability detection"></a>
 </p>
 
 <h3 align="left">Tech Stack</h3>

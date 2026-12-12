@@ -652,9 +652,9 @@ def art_fusion(s, col):
     for k, (lab, v, c) in enumerate((('vulnerable', .93, ROSE), ('safe', .07, EMER))):
         y = 78 + k * 34
         o.append(s.t(404, y - 6, lab, 'JBM', 500, 11, TEXT2))
-        o.append(f'<rect x="404" y="{y}" width="160" height="8" rx="4" fill="{SURF2}"/>')
-        o.append(f'<rect x="404" y="{y}" width="{160 * v:.1f}" height="8" rx="4" fill="{c}" class="grow"/>')
-        o.append(s.t(574, y + 8, f'{v:.2f}', 'JBM', 500, 11, TEXT3))
+        o.append(f'<rect x="404" y="{y}" width="140" height="8" rx="4" fill="{SURF2}"/>')
+        o.append(f'<rect x="404" y="{y}" width="{140 * v:.1f}" height="8" rx="4" fill="{c}" class="grow"/>')
+        o.append(s.t(580, y + 8, f'{v:.2f}', 'JBM', 500, 11, TEXT3, anchor='end'))
     return o
 
 
