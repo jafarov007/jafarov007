@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://jafarov007.github.io/"><img src="assets/header.svg" width="100%" alt="Abdul Jafarov — AI & Cyber Security Researcher"></a>
+<a href="https://jafarov007.github.io/"><img src="assets/header.svg?v=3" width="100%" alt="Abdul Jafarov — AI & Cyber Security Researcher"></a>
 
 <br/>
 
@@ -29,25 +29,25 @@ let abdul = Researcher {
 <h3 align="left">Research & Projects</h3>
 
 <p>
-<a href="https://github.com/jafarov007/AJProxy"><img src="assets/card-ajproxy.svg" width="49%" alt="AJProxy — HTTP/HTTPS interception proxy in Rust"></a>
-<a href="https://github.com/jafarov007/VuldGemma"><img src="assets/card-vuldgemma.svg" width="49%" alt="VuldGemma — explainable multi-modal vulnerability detection"></a>
+<a href="https://github.com/jafarov007/AJProxy"><img src="assets/card-ajproxy.svg?v=3" width="49%" alt="AJProxy — HTTP/HTTPS interception proxy in Rust"></a>
+<a href="https://github.com/jafarov007/VuldGemma"><img src="assets/card-vuldgemma.svg?v=3" width="49%" alt="VuldGemma — explainable multi-modal vulnerability detection"></a>
 </p>
 <p>
-<a href="https://jafarov007.github.io/#research"><img src="assets/card-phd.svg" width="49%" alt="Neuro-Symbolic Vulnerability Verification — doctoral research"></a>
-<a href="https://jafarov007.github.io/#research"><img src="assets/card-xdr.svg" width="49%" alt="Unified XDR Platform — in development"></a>
+<a href="https://jafarov007.github.io/#research"><img src="assets/card-phd.svg?v=3" width="49%" alt="Neuro-Symbolic Vulnerability Verification — doctoral research"></a>
+<a href="https://jafarov007.github.io/#research"><img src="assets/card-xdr.svg?v=3" width="49%" alt="Unified XDR Platform — in development"></a>
 </p>
 <p>
 <a href="https://github.com/rapid7/metasploit-framework/pull/21616"><img src="assets/card-metasploit.svg" width="49%" alt="Flowise RCE — Metasploit module PR #21616"></a>
-<a href="https://jafarov007.github.io/#research"><img src="assets/card-graphormer.svg" width="49%" alt="Graphormer × CodeBERT — hybrid vulnerability detection"></a>
+<a href="https://jafarov007.github.io/#research"><img src="assets/card-graphormer.svg?v=3" width="49%" alt="Graphormer × CodeBERT — hybrid vulnerability detection"></a>
 </p>
 
 <h3 align="left">Tech Stack</h3>
 
-<img src="assets/stack.svg" width="100%" alt="Rust, Python, C, C++, JavaScript, PHP, PyTorch, Django, Kali, Linux, Bash, Docker, Git, Arduino, Raspberry Pi">
+<img src="assets/stack.svg?v=3" width="100%" alt="Rust, Python, C, C++, JavaScript, PHP, PyTorch, Django, Kali, Linux, Bash, Docker, Git, Arduino, Raspberry Pi">
 
 <h3 align="left">GitHub</h3>
 
-<img src="assets/stats.svg" width="100%" alt="GitHub stats and top languages">
+<img src="assets/stats.svg?v=3" width="100%" alt="GitHub stats and top languages">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jafarov007/jafarov007/output/snake-dark.svg">
@@ -56,5 +56,5 @@ let abdul = Researcher {
 </picture>
 
 <div align="center">
-<img src="assets/footer.svg" width="100%" alt="Thanks for visiting">
+<img src="assets/footer.svg?v=3" width="100%" alt="Thanks for visiting">
 </div>
